@@ -1,0 +1,38 @@
+import React, { useState, useEffect } from 'react';
+import { alertApi } from '../api/endpoints';
+
+export default function TopBar({ title, toggleSidebar, setActivePage }) {
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    const load = () =>
+      alertApi.getUnreadCount()
+        .then(res => setUnread(Number(res?.count ?? 0)))
+        .catch(() => {});
+    load();
+    const timer = setInterval(load, 30000);
+    return () => clearInterval(timer);
+  }, [title]);
+
+  return (
+    <div className="topbar">
+      <div className="topbar-left">
+        <button className="hamburger" onClick={toggleSidebar}>☰</button>
+        <h1>{title}</h1>
+      </div>
+      <div className="topbar-right">
+        <button className="topbar-icon" title="Notifications" onClick={() => setActivePage('Alerts')}>
+          🔔
+          {unread > 0 && <span className="notification-badge">{unread > 99 ? '99+' : unread}</span>}
+        </button>
+        <div className="user-info" onClick={() => setActivePage('Profile')}>
+          <div className="user-avatar">RU</div>
+          <div className="user-details">
+            <div className="user-name">Rahim Uddin</div>
+            <div className="user-role">Warehouse Manager</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
